@@ -17,6 +17,29 @@ legendados**, prontos para postar no TikTok, Reels, Shorts e Facebook.
 
 ---
 
+## Rodar no GitHub (sem instalar nada no PC)
+
+O repositório `rpupo40/icc` traz um workflow que executa o programa nos servidores do GitHub:
+
+1. Abra <https://github.com/rpupo40/icc/actions> e clique em **Gerar cortes virais** → **Run workflow**.
+2. Preencha o link do vídeo, início/fim do trecho, quantidade de cortes, duração, estilo…
+3. Aguarde a execução terminar (o progresso aparece na própria página) e baixe o arquivo
+   **cortes-<n>.zip** na seção **Artifacts** da execução.
+4. O relatório (`RELATORIO-cortes.txt`) também vai dentro do zip.
+
+Limites dessa modalidade:
+
+| | |
+|---|---|
+| Placa de vídeo | **não há** (o GitHub roda na CPU) — transcrição 4x mais lenta; use `--modelo small`/`base` e `altura_max 720` para ser mais rápido |
+| YouTube bloqueando o robô | alguns vídeos pedem login ("Sign in to confirm you're not a bot"). Solução: salve o `cookies.txt` do seu navegador como secret `YT_COOKIES` em *Settings → Secrets and variables → Actions* |
+| Retenção dos arquivos | 14 dias (o GitHub apaga depois) |
+| Cota | 2.000 minutos de Actions por mês no plano gratuito (uma execução típica usa 5–15 min) |
+
+Para rodar no seu PC (com GPU) continue usando o `Cortes Virais.bat` — o código é o mesmo.
+
+---
+
 ## Como usar (jeito fácil: janela)
 
 1. Dois cliques em **`Cortes Virais.bat`** (na primeira vez ele se prepara sozinho).
