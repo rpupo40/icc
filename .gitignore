@@ -1,0 +1,44 @@
+# ambiente e caches locais (reinstalados sozinho pelo instalar.bat)
+.venv/
+trabalho/
+saida/
+saida_exemplo/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# logs e diagnosticos gerados em tempo de execucao
+log-app.txt
+log-atalho.txt
+erro-app.log
+
+# =====================================================================
+# OUTRO PROJETO QUE DIVIDE ESTA PASTA (nao faz parte do Cortes Virais)
+# NUNCA versionar: a pasta tiktok/perfil e um perfil de navegador com
+# Login Data / Web Data (senhas e sessoes). Em repositorio publico isso
+# vazaria as credenciais da conta.
+# =====================================================================
+tiktok/
+tiktok_upload.py
+agendar_tiktok.py
+agenda_tiktok.csv
+agenda_tiktok.json
+TikTok - *.bat
+*conectar conta*.bat
+*enviar e agendar*.bat
+*testar envio*.bat
+*usar sessao do Chrome*.bat
+
+# midias grandes de teste (o teste_pipeline.py gera/usa um video sintetico)
+teste/*.mp4
+teste/*.mp3
+teste/*.png
+teste/*.wav
+teste/*.txt
+teste/teste_longo*
+
+# arquivos temporarios do yt-dlp / ffmpeg
+*.part
+*.ytdl
+*.temp

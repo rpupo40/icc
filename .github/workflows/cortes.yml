@@ -1,0 +1,166 @@
+name: Gerar cortes virais
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link do video no YouTube"
+        required: true
+        type: string
+      inicio:
+        description: "Inicio do trecho (ex.: 5:00 ou 1:02:30; 0 = comeco)"
+        required: true
+        default: "0:00"
+        type: string
+      fim:
+        description: "Fim do trecho (ex.: 25:00). Deixe em branco para ir ate o fim do video"
+        required: false
+        default: ""
+        type: string
+      cortes:
+        description: "Quantidade de cortes"
+        required: true
+        default: "6"
+        type: string
+      duracao:
+        description: "Duracao alvo de cada corte, em segundos (75 = 1min15)"
+        required: false
+        default: "75"
+        type: string
+      estilo:
+        description: "Estilo da legenda"
+        required: true
+        default: "referencia"
+        type: choice
+        options:
+          - referencia
+          - arcoiris
+          - tiktok
+          - neon
+          - karaoke
+          - limpo
+      modelo:
+        description: "Modelo de transcricao (small = rapido; medium = mais fiel)"
+        required: true
+        default: "small"
+        type: choice
+        options:
+          - tiny
+          - base
+          - small
+          - medium
+          - large-v3
+      altura_max:
+        description: "Altura maxima baixada (720 = mais rapido; 1080 = melhor)"
+        required: false
+        default: "720"
+        type: string
+      base_vertical:
+        description: "Largura do video vertical (720 = arquivo menor; 1080 = melhor)"
+        required: false
+        default: "720"
+        type: string
+      crf:
+        description: "Qualidade (18 = melhor e maior arquivo; 28 = menor)"
+        required: false
+        default: "23"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cortes-virais
+  cancel-in-progress: false
+
+jobs:
+  cortes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Conferir FFmpeg e libass
+        run: |
+          ffmpeg -version | head -1
+          ffmpeg -hide_banner -filters | grep -q " subtitles " || { echo "::error::FFmpeg sem filtro de legendas (libass)"; exit 1; }
+
+      - name: Cache do modelo do Whisper
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-${{ inputs.modelo }}
+
+      - name: Gerar os cortes
+        env:
+          URL: ${{ inputs.url }}
+          INICIO: ${{ inputs.inicio }}
+          FIM: ${{ inputs.fim }}
+          CORTES: ${{ inputs.cortes }}
+          DURACAO: ${{ inputs.duracao }}
+          ESTILO: ${{ inputs.estilo }}
+          MODELO: ${{ inputs.modelo }}
+          ALTURA_MAX: ${{ inputs.altura_max }}
+          BASE_VERTICAL: ${{ inputs.base_vertical }}
+          CRF: ${{ inputs.crf }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          set -euo pipefail
+          args=( "$URL" --inicio "$INICIO" --cortes "$CORTES" --duracao "$DURACAO" \
+                 --estilo "$ESTILO" --modelo "$MODELO" --altura-max "$ALTURA_MAX" \
+                 --base-vertical "$BASE_VERTICAL" --crf "$CRF" --saida "saida" )
+          if [ -n "$FIM" ]; then args+=( --fim "$FIM" ); fi
+          if [ -n "$YT_COOKIES" ]; then
+            printf '%s\n' "$YT_COOKIES" > cookies.txt
+            args+=( --cookies cookies.txt )
+            echo "Usando cookies do YouTube (secret YT_COOKIES)."
+          else
+            echo "Sem cookies: se o YouTube pedir login, adicione o secret YT_COOKIES."
+          fi
+          python cortes.py "${args[@]}"
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "## Cortes gerados"
+            echo ""
+            echo "| Arquivo | Tamanho |"
+            echo "|---|---|"
+            for f in saida/*.mp4; do
+              [ -e "$f" ] || continue
+              echo "| $(basename "$f") | $(du -h "$f" | cut -f1) |"
+            done
+            echo ""
+            if [ -f saida/RELATORIO-cortes.txt ]; then
+              echo "### Relatorio (inicio)"
+              echo '```'
+              head -40 saida/RELATORIO-cortes.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar os cortes para download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cortes-${{ github.run_number }}
+          path: |
+            saida/*.mp4
+            saida/*.ass
+            saida/RELATORIO-cortes.txt
+            saida/relatorio-cortes.json
+          if-no-files-found: warn
+          retention-days: 14
