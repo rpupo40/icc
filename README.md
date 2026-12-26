@@ -27,16 +27,29 @@ O repositório `rpupo40/icc` traz um workflow que executa o programa nos servido
    **cortes-<n>.zip** na seção **Artifacts** da execução.
 4. O relatório (`RELATORIO-cortes.txt`) também vai dentro do zip.
 
-Limites dessa modalidade:
+Limites dessa modalidade (testados de verdade em 27/09/2026):
 
 | | |
 |---|---|
-| Placa de vídeo | **não há** (o GitHub roda na CPU) — transcrição 4x mais lenta; use `--modelo small`/`base` e `altura_max 720` para ser mais rápido |
-| YouTube bloqueando o robô | alguns vídeos pedem login ("Sign in to confirm you're not a bot"). Solução: salve o `cookies.txt` do seu navegador como secret `YT_COOKIES` em *Settings → Secrets and variables → Actions* |
+| **Bloqueio do YouTube** | o YouTube **recusa o IP dos servidores do GitHub** com *"Sign in to confirm you're not a bot"* — o job para aí. Só passa com **cookies** (secret `YT_COOKIES`, abaixo). Trocar o cliente (`player_client`) não resolveu |
+| Placa de vídeo | **não há** (o GitHub roda na CPU) — transcrição 4x mais lenta; use `modelo small`/`base` e `altura_max 720` para ser mais rápido |
 | Retenção dos arquivos | 14 dias (o GitHub apaga depois) |
 | Cota | 2.000 minutos de Actions por mês no plano gratuito (uma execução típica usa 5–15 min) |
 
-Para rodar no seu PC (com GPU) continue usando o `Cortes Virais.bat` — o código é o mesmo.
+### Como dar cookies ao robô (para o YouTube aceitar)
+
+1. No Chrome/Edge, instale a extensão **Get cookies.txt LOCALLY**.
+2. Abra <https://www.youtube.com> logado, clique na extensão → **Export** → salve o `cookies.txt`.
+3. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**:
+   nome **`YT_COOKIES`**, valor = o conteúdo inteiro do `cookies.txt`.
+4. Rode o workflow de novo. Os cookies são credenciais: ficam só nos secrets do seu
+   repositório, mas expiram de tempo em tempo (renove exportando de novo).
+
+Enquanto isso, a forma mais prática de usar continua sendo **no seu PC** (tem GPU e o
+YouTube aceita o IP): `Cortes Virais.bat`. O código é o mesmo.
+
+**O que este programa NÃO faz:** envio ou agendamento em redes sociais — ele apenas baixa o
+trecho, gera os cortes com legenda e salva numa pasta. A publicação é manual, depois.
 
 ---
 
