@@ -65,6 +65,11 @@ on:
         required: false
         default: "23"
         type: string
+      player_client:
+        description: "Cliente do YouTube (ex.: tv ou android) - use se aparecer 'Sign in to confirm' no servidor; vazio = padrao"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -128,6 +133,7 @@ jobs:
           ALTURA_MAX: ${{ inputs.altura_max }}
           BASE_VERTICAL: ${{ inputs.base_vertical }}
           CRF: ${{ inputs.crf }}
+          YT_PLAYER_CLIENT: ${{ inputs.player_client }}
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: |
           set -euo pipefail

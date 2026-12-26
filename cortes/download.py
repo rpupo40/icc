@@ -2,6 +2,7 @@
 """Download de um trecho de video do YouTube (ou outro site aceito pelo yt-dlp)."""
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -28,6 +29,13 @@ def _opcoes_base(cookies=None, cookies_navegador=None, silencioso=True, pasta_ca
     # external_downloader_args={'ffmpeg_i1': ['-extension_picky', '0']} (a sugestao
     # que circula nos issues do yt-dlp) faz o ffmpeg falhar com "ffmpeg exited with
     # code 2880417800". Sem esses argumentos o download funciona. Nao reintroduzir.
+    # Cliente do player do YouTube (ex.: "tv", "android", "ios"): em servidores na
+    # nuvem o IP e bloqueado como "bot" e trocar o cliente as vezes contorna.
+    cliente_player = os.environ.get("YT_PLAYER_CLIENT", "").strip()
+    if cliente_player:
+        op["extractor_args"] = {
+            "youtube": {"player_client": [c.strip() for c in cliente_player.split(",") if c.strip()]}
+        }
     if cookies:
         op["cookiefile"] = str(cookies)
     if cookies_navegador:
